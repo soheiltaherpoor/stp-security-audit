@@ -20,11 +20,11 @@ Write a fresh private UTF-8 JSON object. All strings must already be sanitized p
 ```json
 {
   "scope":"Demo / build 42 / session controls",
-  "summary":"برای تصمیم انتشار به نتیجه آزمون خروج نیاز داریم.",
-  "limitations":"گزارش آزمون این نسخه موجود نیست.",
+  "summary":"Release review requires a logout test result.",
+  "limitations":"Test results for this build are missing.",
   "complete":false,
   "controls":[
-    {"id":"AUTH-1","title":"لغو نشست","status":"unknown","mandatory":true,"severity":"Unknown","evidence":"No current test record","impact":"وضعیت خروج کاربر مشخص نیست","action":"دریافت نتیجه آزمون","owner":"Backend","test":"نشست انتخاب‌شده پس از خروج معتبر نباشد"}
+    {"id":"AUTH-1","title":"Session revocation","status":"unknown","mandatory":true,"severity":"Unknown","evidence":"No current test record","impact":"Logout behavior is unverified","action":"Obtain the logout test result","owner":"Backend","test":"The selected session is invalid after logout"}
   ]
 }
 ```
