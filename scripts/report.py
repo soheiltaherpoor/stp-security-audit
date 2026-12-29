@@ -1,4 +1,5 @@
 """Offline renderer for reviewed, sanitized control evidence."""
+import argparse
 import html
 import json
 import re
@@ -54,7 +55,15 @@ def assess(data):
                 failed=len(failed), excluded=len(rows)-len(active))
 
 
-def render(data, outcome):
+FA_LABELS = dict(scope="دامنه", summary="خلاصه", limitations="محدودیت‌ها",
+                 complete="بررسی کامل", coverage="پوشش", pass_rate="نرخ قبولی",
+                 unknown="نامشخص", failed="ناموفق", excluded="خارج از دامنه",
+                 status="وضعیت", mandatory="الزامی", severity="شدت", evidence="شواهد",
+                 impact="پیامد", action="اقدام", owner="مسئول", test="آزمون")
+
+
+def render(data, outcome, lang="en"):
+    fa = lang == "fa"
     sections = [("STP Security Audit · "+outcome["decision"],
                  [(k,data[k]) for k in ("scope","summary","limitations","complete")]
                  + list(outcome.items())[1:])]
@@ -66,12 +75,14 @@ def render(data, outcome):
         md.append("#"*level + " " + safe_md(title)+"\n")
         body.append(f'<section><h{level} dir="auto">{html.escape(title)}</h{level}>')
         for key,value in entries:
-            label = key.replace("_"," ").title()
+            label = FA_LABELS[key] if fa else key.replace("_"," ").title()
+            if fa and type(value) is bool:
+                value = "بله" if value else "خیر"
             md.append(f"- **{label}** — "+safe_md(str(value)))
             body.append(f'<div><b>{label}</b><span dir="auto">{html.escape(str(value))}</span></div>')
         body.append("</section>")
         md.append("")
-    page = """<!doctype html><html lang="fa"><meta charset="utf-8">
+    page = """<!doctype html><html lang="en" dir="ltr"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STP Security Audit</title><style>
@@ -80,6 +91,8 @@ section{background:white;padding:2% 4%;border-top:4px solid #057a73;margin:1em 0
 h1,h2{line-height:1.4}div{display:grid;grid-template-columns:28% 1fr;gap:1em;border-top:1px solid #dde6eb;padding:.4em 0}
 b{color:#146666;font-size:.9em}@media(max-width:520px){div{display:block}b{display:block}}
 </style><body>"""
+    if fa:
+        page = page.replace('lang="en" dir="ltr"', 'lang="fa" dir="rtl"')
     return "\n".join(md), page+"".join(body)+"</body></html>"
 
 
@@ -93,11 +106,11 @@ def unique(pairs):
     return result
 
 
-def main(src, dst):
+def main(src, dst, lang):
     check(src.is_file() and src.stat().st_size <= 8_000_000, "Expected small local file")
     data = json.loads(src.read_text(encoding="utf8"), object_pairs_hook=unique)
     result = assess(data)
-    md, page = render(data, result)
+    md, page = render(data, result, lang)
     dst.mkdir(mode=0o700)
     for ext, content in [("json",json.dumps(dict(**data,result=result),ensure_ascii=False,indent=2)),
                          ("md",md),("html",page)]:
@@ -106,9 +119,12 @@ def main(src, dst):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit("Usage: report.py input.json new-directory")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lang", choices=("en", "fa"), default="en")
+    parser.add_argument("input", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
     try:
-        main(*map(Path,sys.argv[1:]))
+        main(args.input, args.output, args.lang)
     except (OSError,ValueError,RecursionError) as exc:
         sys.exit("Report failed: "+str(exc))
