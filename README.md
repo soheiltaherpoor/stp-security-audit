@@ -1,6 +1,10 @@
-# STP Security Audit · 2.0
+# STP Security Audit · 2.1
 
-اسکیل فارسی برای ارزیابی کنترل‌های امنیتی، جمع‌بندی گزارش‌های موجود و پیگیری اصلاحات. پردازش محلی است و به نصب کتابخانه جانبی نیاز ندارد. اسکنرها را نصب یا اجرا نمی‌کند.
+Review security controls, reconcile existing scanner reports and track remediation with a local, dependency-free Python toolkit and a reusable agent skill. The toolkit processes existing reports without running scanners.
+
+## Language support
+
+English is the default. Ask in Persian for a Persian response, or specify a language explicitly. For Persian CLI summaries, add `--lang fa` immediately after each script name in the commands below. HTML uses right-to-left layout for Persian. JSON keys and decision codes stay stable. The renderer preserves your own narrative fields as supplied.
 
 ## Quick start
 
