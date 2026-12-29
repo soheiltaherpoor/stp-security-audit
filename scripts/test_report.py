@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert json.loads((out/'audit.json').read_text())['result']['decision'] == expected
         for ext in ['html','md']:
             content = (out/('audit.'+ext)).read_text()
-            assert expected in content and '<script>' not in content and 'آزمون' in content
+            assert expected in content and '<script>' not in content and 'logout' in content
     run('REVIEW',False)
     run('READY',status='pass',title='<script>alert(1)</script>')
     run('REVIEW',False,status='pass')
@@ -34,4 +34,15 @@ with tempfile.TemporaryDirectory() as tmp:
     run(None,duplicate=True)
     run(None,mandatory='false')
     run(None,status='invalid')
-    print('11 cases passed')
+    for lang, direction, word in (("en","ltr","Scope"), ("fa","rtl","دامنه")):
+        raw = folder / "sample.json"
+        raw.write_text("[]")
+        draft = folder / (lang + ".json")
+        output = folder / lang
+        for script, args in [("ingest.py",[draft,f"gitleaks={raw}"]), ("report.py",[draft,output])]:
+            subprocess.run([sys.executable,"-I",root/"scripts"/script,"--lang",lang,*args],check=True)
+        page = (output/"audit.html").read_text(encoding="utf-8")
+        assert f'lang="{lang}" dir="{direction}"' in page
+        assert word in page and word in (output/"audit.md").read_text(encoding="utf-8")
+        assert ("پردازش" if lang == "fa" else "Offline") in page
+    print("11 decision cases and both languages passed")
