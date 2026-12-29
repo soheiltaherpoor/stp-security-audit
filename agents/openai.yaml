@@ -1,0 +1,14 @@
+interface:
+  display_name: STP Security Audit
+  short_description: Review security controls and prioritize verified fixes
+  default_prompt: Use $stp-security-audit to assess documented controls and summarize
+    existing security reports in Persian.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
