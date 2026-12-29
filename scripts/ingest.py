@@ -96,7 +96,7 @@ def summarize(tool, data):
     return dict(totals), dict(levels)
 
 
-def row(index, spec):
+def row(index, spec, fa):
     tool, _, path = spec.partition("=")
     require(tool in TOOLS and path)
     src = Path(path)
@@ -108,27 +108,30 @@ def row(index, spec):
     evidence = json.dumps({"counts":counts, "source levels":levels}, sort_keys=True)
     return dict(id=f"SRC-{index:03}", title=tool, status="unknown", mandatory=False,
                 severity="Unknown", evidence=evidence, owner="Security",
-                impact="دامنه و اعتبار گزارش نیاز به تأیید دارد",
-                action="نسخه، پوشش و وضعیت اجرای ابزار را بررسی کنید",
-                test="تطبیق با شناسه ساخت و سوابق اجرای همان نسخه")
+                impact="دامنه و اعتبار گزارش نیاز به تأیید دارد" if fa else "Report scope and validity are unverified.",
+                action="نسخه، پوشش و وضعیت اجرای ابزار را بررسی کنید" if fa else "Check the version, coverage and job status.",
+                test="تطبیق با شناسه ساخت و سوابق اجرای همان نسخه" if fa else "Match the build ID to the job record.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("reports", nargs="+", help="TOOL=FILE ("+", ".join(TOOLS)+")")
+    parser.add_argument("--lang", choices=("en", "fa"), default="en")
     args = parser.parse_args()
+    fa = args.lang == "fa"
     if len(args.reports) > 64:
         parser.error("Maximum 64 reports")
     rows = []
     for i, spec in enumerate(args.reports, 1):
         try:
-            rows.append(row(i, spec))
+            rows.append(row(i, spec, fa))
         except (ValueError, KeyError, TypeError, AttributeError, OSError, RecursionError):
             parser.error(f"Cannot import source {i}. Check format, size or permissions.")
-    result = dict(scope="Offline report intake", complete=False, controls=rows,
-                  summary="خلاصه گزارش‌های ورودی برای بازبینی",
-                  limitations="شمارش رکوردها قبل از حذف تکرار است. پوشش و صحت نتایج تأیید نشده است.")
+    result = dict(scope="پردازش محلی گزارش‌ها" if fa else "Offline report intake", complete=False, controls=rows,
+                  summary="خلاصه گزارش‌های ورودی برای بازبینی" if fa else "Imported report counts for review.",
+                  limitations="شمارش رکوردها قبل از حذف تکرار است. پوشش و صحت نتایج تأیید نشده است."
+                  if fa else "Counts include duplicates. Coverage and accuracy remain unverified.")
     try:
         with args.output.open("x", encoding="utf-8") as file:
             json.dump(result, file, ensure_ascii=False, indent=2)
