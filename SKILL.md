@@ -1,11 +1,11 @@
 ---
 name: stp-security-audit
-description: "Defensive project and code security assurance for STP. Use for security review, release readiness, hardening plans, PR control checks, remediation, and triage of Trivy, Semgrep, Gitleaks, CodeQL, Checkov, Grype, Syft, Bandit, pip-audit, OSV-Scanner and Hadolint reports. فارسی: بازبینی امنیت پروژه، بررسی امنیت کد، گزارش امنیتی، کنترل‌های انتشار و پیگیری اصلاحات."
+description: "Defensive project and code security assurance for STP. Use for security review, release readiness, hardening plans, PR control checks, remediation, and triage of Trivy, Semgrep, Gitleaks, CodeQL, Checkov, Grype, Syft, Bandit, pip-audit, OSV-Scanner and Hadolint reports. Supports English and Persian requests and reports."
 ---
 
-# STP Security Audit · 2.0
+# STP Security Audit · 2.1
 
-Answer in Persian by default, match an explicit language request. Keep paths, identifiers and standards in English. Start with the decision, strongest evidence and next action. Use the smallest sufficient mode.
+Use English by default. When the user writes in Persian, respond in Persian and generate Persian reports. An explicit language choice takes precedence. For Persian output pass --lang fa to both scripts. Write reviewed narrative fields in the chosen language. Keep JSON keys and machine-readable values stable. Keep paths, identifiers and standards in English. Start with the decision, strongest evidence and next action. Use the smallest sufficient mode.
 
 | Mode | Use | Work |
 |---|---|---|
