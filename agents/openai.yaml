@@ -2,7 +2,7 @@ interface:
   display_name: STP Security Audit
   short_description: Review security controls and prioritize verified fixes
   default_prompt: Use $stp-security-audit to assess documented controls and summarize
-    existing security reports in Persian.
+    existing security reports in the language of my request.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:
