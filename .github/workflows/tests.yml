@@ -1,0 +1,55 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check skill identity and required files
+        run: |
+          python -I - <<'PY'
+          from pathlib import Path
+          import ast
+          for path in Path("scripts").glob("*.py"):
+              ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+          name = "stp-security-audit"
+          header, body = Path("SKILL.md").read_text(encoding="utf-8").split("---", 2)[1:]
+          assert f"name: {name}" in header.splitlines()
+          assert "description:" in header and body.strip()
+          assert "$" + name in Path("agents/openai.yaml").read_text(encoding="utf-8")
+          assert Path("README.md").read_text(encoding="utf-8").strip()
+          assert "MIT License" in Path("LICENSE").read_text(encoding="utf-8")
+          PY
+      - name: Run ingest regression tests
+        run: |
+          python -I scripts/test_ingest.py
+      - name: Run report regression tests
+        run: |
+          python -I scripts/test_report.py
+      - name: Validate the referenced skill icon
+        run: |
+          python -I - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+          icon = Path("assets/icon.svg")
+          assert icon.as_posix() in Path("agents/openai.yaml").read_text(encoding="utf-8")
+          assert ElementTree.parse(icon).getroot().tag == "{http://www.w3.org/2000/svg}svg"
+          PY
